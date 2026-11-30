@@ -8,7 +8,8 @@ import workersRouter from './routes/workers.js';
 import entriesRouter from './routes/entries.js';
 import payrollRouter from './routes/payroll.js';
 import { fruitTypesRouter, gardensRouter, groupsRouter } from './routes/catalogs.js';
-import { requireAuth } from './middleware/auth.js';
+import usersRouter from './routes/users.js';
+import { requireAuth, requireRole } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 /**
@@ -44,6 +45,7 @@ export function createApp({ staticDir } = {}) {
   app.use('/api/workers', workersRouter);
   app.use('/api/entries', entriesRouter);
   app.use('/api/payroll', payrollRouter);
+  app.use('/api/users', requireRole('ADMIN'), usersRouter);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 
   if (staticDir && fs.existsSync(staticDir)) {

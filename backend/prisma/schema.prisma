@@ -76,3 +76,21 @@ model Entry {
   @@index([workerId])
   @@map("entries")
 }
+
+// App logins (not to be confused with Worker, the paid field workers)
+enum Role {
+  ADMIN
+  OPERATOR
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.Citext
+  passwordHash String
+  role         Role     @default(OPERATOR)
+  // Inactive users can't log in and their open sessions stop working
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@map("users")
+}

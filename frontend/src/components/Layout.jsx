@@ -6,10 +6,15 @@ const NAV_ITEMS = [
   { to: '/trabajadores', label: 'Trabajadores', icon: '👷' },
   { to: '/planilla', label: 'Planilla', icon: '💵' },
   { to: '/ajustes', label: 'Ajustes', icon: '⚙️' },
+  { to: '/usuarios', label: 'Usuarios', icon: '🔑', adminOnly: true },
 ];
 
+// Static class names so Tailwind keeps them in the build
+const MOBILE_GRID = { 4: 'grid-cols-4', 5: 'grid-cols-5' };
+
 export default function Layout() {
-  const { logout } = useAuth();
+  const { logout, user, isAdmin } = useAuth();
+  const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
   return (
     <div className="min-h-screen">
@@ -18,7 +23,7 @@ export default function Layout() {
           <span className="text-lg font-bold tracking-tight">🍓 Agro-Pay</span>
 
           <nav className="hidden gap-1 md:flex">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -32,14 +37,17 @@ export default function Layout() {
             ))}
           </nav>
 
-          <button onClick={logout} className="rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-white/10">
-            Salir
-          </button>
+          <div className="flex items-center gap-1">
+            <span className="max-w-[8rem] truncate text-sm text-white/70">{user?.username}</span>
+            <button onClick={logout} className="rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-white/10">
+              Salir
+            </button>
+          </div>
         </div>
 
         {/* Tab row under the title on mobile */}
-        <nav className="grid grid-cols-4 border-t border-white/10 md:hidden">
-          {NAV_ITEMS.map((item) => (
+        <nav className={`grid ${MOBILE_GRID[navItems.length]} border-t border-white/10 md:hidden`}>
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

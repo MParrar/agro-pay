@@ -7,10 +7,16 @@ import SettingsPage from './pages/SettingsPage.jsx';
 import PayrollPage from './pages/PayrollPage.jsx';
 import WorkersPage from './pages/WorkersPage.jsx';
 import WorkerDetailPage from './pages/WorkerDetailPage.jsx';
+import UsersPage from './pages/UsersPage.jsx';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? children : <Navigate to="/login" replace />;
+}
+
+function AdminRoute({ children }) {
+  const { isAdmin } = useAuth();
+  return isAdmin ? children : <Navigate to="/" replace />;
 }
 
 export default function App() {
@@ -31,6 +37,14 @@ export default function App() {
         <Route path="trabajadores/:id" element={<WorkerDetailPage />} />
         <Route path="planilla" element={<PayrollPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
+        <Route
+          path="usuarios"
+          element={
+            <AdminRoute>
+              <UsersPage />
+            </AdminRoute>
+          }
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
