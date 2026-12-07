@@ -7,6 +7,7 @@ import authRouter from './routes/auth.js';
 import workersRouter from './routes/workers.js';
 import entriesRouter from './routes/entries.js';
 import payrollRouter from './routes/payroll.js';
+import workDaysRouter from './routes/workDays.js';
 import { fruitTypesRouter, gardensRouter, groupsRouter } from './routes/catalogs.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -43,6 +44,7 @@ export function createApp({ staticDir } = {}) {
   app.use('/api/groups', groupsRouter);
   app.use('/api/workers', workersRouter);
   app.use('/api/entries', entriesRouter);
+  app.use('/api/work-days', workDaysRouter);
   app.use('/api/payroll', payrollRouter);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 

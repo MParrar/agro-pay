@@ -43,30 +43,31 @@ model Group {
 }
 
 model Worker {
-  id      Int     @id @default(autoincrement())
+  id       Int       @id @default(autoincrement())
   // citext: "Juan Pérez" and "juan pérez" collide on the unique index
-  name    String  @unique @db.Citext
-  rut     String?
-  groupId Int
-  group   Group   @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  entries Entry[]
+  name     String    @unique @db.Citext
+  rut      String?
+  groupId  Int
+  group    Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  entries  Entry[]
+  workDays WorkDay[]
 
   @@index([groupId])
   @@map("workers")
 }
 
 model Entry {
-  id                     Int       @id @default(autoincrement())
+  id                     Int      @id @default(autoincrement())
   workerId               Int
   fruitTypeId            Int
   gardenId               Int
-  kg                     Float     @default(0)
-  boxes                  Int       @default(0)
+  kg                     Float    @default(0)
+  boxes                  Int      @default(0)
   // Rates captured at the moment the entry was created
   pricePerKgSnapshot     Float
   discountPerBoxSnapshot Float
   totalPaid              Float
-  createdAt              DateTime  @default(now())
+  createdAt              DateTime @default(now())
 
   worker    Worker    @relation(fields: [workerId], references: [id], onDelete: Restrict)
   fruitType FruitType @relation(fields: [fruitTypeId], references: [id], onDelete: Restrict)
@@ -75,4 +76,31 @@ model Entry {
   @@index([createdAt])
   @@index([workerId])
   @@map("entries")
+}
+
+enum WorkDayType {
+  FULL_DAY // Día completo
+  HALF_DAY // Medio día
+  OVERTIME // Horas extras: total = hourlyRate * hours
+  PIECE // Trato
+
+  @@map("work_day_type")
+}
+
+// "Jornadas": day-wage work paid by type instead of by kilos
+model WorkDay {
+  id         Int         @id @default(autoincrement())
+  workerId   Int
+  type       WorkDayType
+  // Only for OVERTIME
+  hourlyRate Float?
+  hours      Float?
+  total      Float
+  createdAt  DateTime    @default(now())
+
+  worker Worker @relation(fields: [workerId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([workerId])
+  @@map("work_days")
 }

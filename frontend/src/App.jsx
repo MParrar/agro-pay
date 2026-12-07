@@ -3,6 +3,7 @@ import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import WorkDaysPage from './pages/WorkDaysPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import PayrollPage from './pages/PayrollPage.jsx';
 import WorkersPage from './pages/WorkersPage.jsx';
@@ -27,6 +28,7 @@ export default function App() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path="jornadas" element={<WorkDaysPage />} />
         <Route path="trabajadores" element={<WorkersPage />} />
         <Route path="trabajadores/:id" element={<WorkerDetailPage />} />
         <Route path="planilla" element={<PayrollPage />} />

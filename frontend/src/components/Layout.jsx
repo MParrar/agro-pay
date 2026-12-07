@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Registro', icon: '📝', end: true },
+  { to: '/jornadas', label: 'Jornadas', icon: '🕒' },
   { to: '/trabajadores', label: 'Trabajadores', icon: '👷' },
   { to: '/planilla', label: 'Planilla', icon: '💵' },
   { to: '/ajustes', label: 'Ajustes', icon: '⚙️' },
@@ -38,7 +39,7 @@ export default function Layout() {
         </div>
 
         {/* Tab row under the title on mobile */}
-        <nav className="grid grid-cols-4 border-t border-white/10 md:hidden">
+        <nav className="grid grid-cols-5 border-t border-white/10 md:hidden">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}

@@ -55,6 +55,12 @@ router.get('/weekly', async (req, res) => {
     orderBy: { createdAt: 'asc' },
   });
 
+  const workDays = await prisma.workDay.findMany({
+    where: { createdAt: { gte: start, lt: end } },
+    include: { worker: { include: { group: true } } },
+    orderBy: { createdAt: 'asc' },
+  });
+
   const workers = new Map();
   const groups = new Map();
   const gardens = new Map();
@@ -81,6 +87,7 @@ router.get('/weekly', async (req, res) => {
       id: entry.id,
       createdAt: entry.createdAt,
       gardenName: garden.name,
+      fruitTypeId: entry.fruitTypeId,
       fruitTypeName: entry.fruitType.name,
       kg: entry.kg,
       boxes: entry.boxes,
@@ -105,6 +112,57 @@ router.get('/weekly', async (req, res) => {
     addToTotals(grandTotal, entry);
   }
 
+  // Jornadas: one row per worker with what was paid for each work type
+  const workDayWorkers = new Map();
+  const workDayTotal = { total: 0, count: 0 };
+  for (const workDay of workDays) {
+    const { worker } = workDay;
+    if (!workDayWorkers.has(worker.id)) {
+      workDayWorkers.set(worker.id, {
+        workerId: worker.id,
+        name: worker.name,
+        rut: worker.rut,
+        groupId: worker.group.id,
+        groupName: worker.group.name,
+        fullDayCount: 0,
+        fullDayTotal: 0,
+        halfDayCount: 0,
+        halfDayTotal: 0,
+        overtimeHours: 0,
+        overtimeTotal: 0,
+        pieceCount: 0,
+        pieceTotal: 0,
+        total: 0,
+        items: [],
+      });
+    }
+    const row = workDayWorkers.get(worker.id);
+    if (workDay.type === 'FULL_DAY') {
+      row.fullDayCount += 1;
+      row.fullDayTotal += workDay.total;
+    } else if (workDay.type === 'HALF_DAY') {
+      row.halfDayCount += 1;
+      row.halfDayTotal += workDay.total;
+    } else if (workDay.type === 'OVERTIME') {
+      row.overtimeHours += workDay.hours ?? 0;
+      row.overtimeTotal += workDay.total;
+    } else {
+      row.pieceCount += 1;
+      row.pieceTotal += workDay.total;
+    }
+    row.total += workDay.total;
+    row.items.push({
+      id: workDay.id,
+      createdAt: workDay.createdAt,
+      type: workDay.type,
+      hourlyRate: workDay.hourlyRate,
+      hours: workDay.hours,
+      total: workDay.total,
+    });
+    workDayTotal.total += workDay.total;
+    workDayTotal.count += 1;
+  }
+
   const byName = (a, b) => a.name.localeCompare(b.name, 'es');
   // Workers of the same group together (groups alphabetically), then by name
   const byGroupThenName = (a, b) => a.groupName.localeCompare(b.groupName, 'es') || byName(a, b);
@@ -118,6 +176,8 @@ router.get('/weekly', async (req, res) => {
       .sort(byName),
     byGarden: [...gardens.values()].sort(byName),
     grandTotal,
+    workDays: [...workDayWorkers.values()].sort(byGroupThenName),
+    workDayTotal,
   });
 });
 

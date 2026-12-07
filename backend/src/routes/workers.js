@@ -73,6 +73,9 @@ router.delete('/:id', async (req, res) => {
   if ((await prisma.entry.count({ where: { workerId: id } })) > 0) {
     throw new HttpError(409, 'No se puede eliminar este trabajador porque tiene entregas registradas.');
   }
+  if ((await prisma.workDay.count({ where: { workerId: id } })) > 0) {
+    throw new HttpError(409, 'No se puede eliminar este trabajador porque tiene jornadas registradas.');
+  }
   try {
     await prisma.worker.delete({ where: { id } });
   } catch (err) {
