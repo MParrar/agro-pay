@@ -1,10 +1,19 @@
 import { formatDate, formatMoney, formatNumber, formatRate, formatShortDay } from '../lib/format.js';
 import { workDayTypeLabel } from '../lib/workDays.js';
 
-// Distinct box discounts in the period, e.g. "1 kg" or "0,5 y 1 kg" if rates changed
-function boxDiscounts(entries) {
-  const rates = [...new Set(entries.map((e) => e.discountPerBoxSnapshot))].sort((a, b) => a - b);
-  return `${new Intl.ListFormat('es', { type: 'conjunction' }).format(rates.map(formatNumber))} kg`;
+// Distinct box discounts per fruit in the period, e.g. [{ fruit: 'Cereza', discount: '1 kg' }]
+// or "0,5 y 1 kg" for a fruit whose rate changed during the period
+function boxDiscountsByFruit(entries) {
+  const byFruit = new Map();
+  for (const e of entries) {
+    if (!byFruit.has(e.fruitTypeName)) byFruit.set(e.fruitTypeName, new Set());
+    byFruit.get(e.fruitTypeName).add(e.discountPerBoxSnapshot);
+  }
+  const list = new Intl.ListFormat('es', { type: 'conjunction' });
+  return [...byFruit].map(([fruit, rates]) => ({
+    fruit,
+    discount: `${list.format([...rates].sort((a, b) => a - b).map(formatNumber))} kg`,
+  }));
 }
 
 // worker.entries = harvest (a trato por kilo); worker.workDays = jornadas row or null.
@@ -115,8 +124,11 @@ export default function Payslip({ worker, start, end, pageBreak }) {
             </p>
           )}
           <p className="text-base font-bold">Total a pagar: {formatMoney(grandTotal)}</p>
-          {hasEntries && <p className="text-xs text-gray-600">Se descuenta {boxDiscounts(worker.entries)} por caja</p>}
-        </div>
+          {boxDiscountsByFruit(worker.entries).map(({ fruit, discount }) => (
+            <p key={fruit} className="text-xs text-gray-600">
+              Se descuenta {discount} por caja en la fruta: {fruit}
+            </p>
+          ))}        </div>
         <div className="w-48 border-t border-gray-500 pt-1 text-center text-xs">Firma trabajador</div>
       </div>
     </article>
