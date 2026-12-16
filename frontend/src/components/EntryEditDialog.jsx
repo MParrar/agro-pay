@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, getErrorMessage } from '../api/client.js';
+import { useOnline } from '../lib/connection.js';
 import { entryTimestamp, toInputDate } from '../lib/dates.js';
 import { previewEntry } from '../lib/calc.js';
 import { formatMoney, formatNumber, formatTime } from '../lib/format.js';
@@ -20,6 +21,7 @@ export default function EntryEditDialog({ entry, workers, gardens, fruitTypes, o
     date: originalDate,
   });
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -155,9 +157,9 @@ export default function EntryEditDialog({ entry, workers, gardens, fruitTypes, o
           <button
             type="submit"
             className="btn-primary flex-1 py-3"
-            disabled={saving || !(Number(form.kg) > 0) || preview?.invalid}
+            disabled={saving || !online || !(Number(form.kg) > 0) || preview?.invalid}
           >
-            {saving ? 'Guardando…' : 'Guardar cambios'}
+            {!online ? 'Sin conexión' : saving ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
       </form>

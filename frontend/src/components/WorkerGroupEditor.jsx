@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, getErrorMessage } from '../api/client.js';
+import { useOnline } from '../lib/connection.js';
 
 // Shows the worker's group with an inline "Cambiar" to move them to another group
 export default function WorkerGroupEditor({ worker, onSaved }) {
@@ -7,6 +8,7 @@ export default function WorkerGroupEditor({ worker, onSaved }) {
   const [groups, setGroups] = useState([]);
   const [groupId, setGroupId] = useState(String(worker.groupId));
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -74,9 +76,9 @@ export default function WorkerGroupEditor({ worker, onSaved }) {
         <button
           className="btn-primary"
           onClick={handleSave}
-          disabled={saving || groups.length === 0 || groupId === String(worker.groupId)}
+          disabled={saving || !online || groups.length === 0 || groupId === String(worker.groupId)}
         >
-          {saving ? 'Guardando…' : 'Guardar'}
+          {!online ? 'Sin conexión' : saving ? 'Guardando…' : 'Guardar'}
         </button>
         <button className="btn-secondary" onClick={() => setEditing(false)} disabled={saving}>
           Cancelar

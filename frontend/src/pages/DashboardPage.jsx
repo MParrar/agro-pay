@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getErrorMessage } from '../api/client.js';
+import { useOnline } from '../lib/connection.js';
 import { addDays, entryTimestamp, fromInputDate, toInputDate } from '../lib/dates.js';
 import { previewEntry } from '../lib/calc.js';
 import { formatLongDate, formatMoney, formatNumber } from '../lib/format.js';
@@ -22,6 +23,7 @@ export default function DashboardPage() {
   const [form, setForm] = useState({ gardenId: '', fruitTypeId: '', ...EMPTY_QUANTITIES });
   const [editingEntry, setEditingEntry] = useState(null);
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -244,9 +246,9 @@ export default function DashboardPage() {
           <button
             type="submit"
             className="btn-primary w-full py-3 text-base"
-            disabled={saving || missingCatalog || !hasQuantity || preview?.invalid}
+            disabled={saving || !online || missingCatalog || !hasQuantity || preview?.invalid}
           >
-            {saving ? 'Guardando…' : 'Guardar registro'}
+            {!online ? 'Sin conexión' : saving ? 'Guardando…' : 'Guardar registro'}
           </button>
         </form>
       )}

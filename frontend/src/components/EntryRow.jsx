@@ -1,7 +1,9 @@
 import { formatMoney, formatNumber, formatTime } from '../lib/format.js';
+import { useOnline } from '../lib/connection.js';
 
 // One entry in a list, with edit and delete actions. showWorker=false hides the name (worker detail page).
 export default function EntryRow({ entry, onEdit, onDelete, showWorker = true }) {
+  const online = useOnline();
   return (
     <li className="card flex items-center justify-between gap-3 p-3">
       <div className="min-w-0">
@@ -24,6 +26,7 @@ export default function EntryRow({ entry, onEdit, onDelete, showWorker = true })
         </button>
         <button
           onClick={() => onDelete(entry)}
+          disabled={!online}
           className="btn-danger px-2.5 py-1.5"
           aria-label={`Eliminar registro de ${entry.worker.name}`}
         >

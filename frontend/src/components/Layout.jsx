@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import ConnectionBanner from './ConnectionBanner.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Registro', icon: '📝', end: true },
@@ -56,6 +57,8 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+
+        <ConnectionBanner />
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-4 print:max-w-none print:p-0">

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../api/client.js';
+import { useOnline } from '../lib/connection.js';
+import ConnectionBanner from '../components/ConnectionBanner.jsx';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -9,6 +11,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const online = useOnline();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -24,6 +27,9 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-brand-800 to-brand-900 px-4">
+      <div className="fixed inset-x-0 top-0 z-20 pt-[env(safe-area-inset-top)]">
+        <ConnectionBanner />
+      </div>
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-xl">
         <div className="text-center">
           <div className="text-4xl">🍓</div>
@@ -81,8 +87,8 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <button type="submit" className="btn-primary w-full py-3 text-base" disabled={loading}>
-          {loading ? 'Ingresando…' : 'Ingresar'}
+        <button type="submit" className="btn-primary w-full py-3 text-base" disabled={loading || !online}>
+          {!online ? 'Sin conexión' : loading ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>
 

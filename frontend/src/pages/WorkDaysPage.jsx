@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getErrorMessage } from '../api/client.js';
+import { useOnline } from '../lib/connection.js';
 import { addDays, entryTimestamp, fromInputDate, toInputDate } from '../lib/dates.js';
 import { formatLongDate, formatMoney, formatNumber, formatTime } from '../lib/format.js';
 import { useCatalog } from '../lib/useCatalog.js';
@@ -38,6 +39,7 @@ export default function WorkDaysPage() {
   const [selectedWorker, setSelectedWorker] = useState(null);
   const [form, setForm] = useState({ type: 'FULL_DAY', ...EMPTY_VALUES });
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -222,8 +224,8 @@ export default function WorkDaysPage() {
 
           {error && <p className="alert-error">{error}</p>}
 
-          <button type="submit" className="btn-primary w-full py-3 text-base" disabled={saving || !canSave}>
-            {saving ? 'Guardando…' : 'Guardar jornada'}
+          <button type="submit" className="btn-primary w-full py-3 text-base" disabled={saving || !online || !canSave}>
+            {!online ? 'Sin conexión' : saving ? 'Guardando…' : 'Guardar jornada'}
           </button>
         </form>
       )}
@@ -257,6 +259,7 @@ export default function WorkDaysPage() {
                   <span className="font-bold">{formatMoney(w.total)}</span>
                   <button
                     onClick={() => handleDelete(w)}
+                    disabled={!online}
                     className="btn-danger px-2.5 py-1.5"
                     aria-label={`Eliminar jornada de ${w.worker.name}`}
                   >

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, getErrorMessage } from '../api/client.js';
+import { useOnline } from '../lib/connection.js';
 
 /**
  * Generic list + create/edit form for a REST resource.
@@ -16,6 +17,7 @@ export default function CrudSection({ title, newLabel, endpoint, fields, renderI
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const online = useOnline();
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -120,8 +122,8 @@ export default function CrudSection({ title, newLabel, endpoint, fields, renderI
         {error && <p className="alert-error">{error}</p>}
 
         <div className="flex gap-2">
-          <button type="submit" className="btn-primary flex-1" disabled={saving}>
-            {saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Agregar'}
+          <button type="submit" className="btn-primary flex-1" disabled={saving || !online}>
+            {!online ? 'Sin conexión' : saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Agregar'}
           </button>
           {editingId && (
             <button type="button" className="btn-secondary" onClick={resetForm}>
@@ -145,7 +147,7 @@ export default function CrudSection({ title, newLabel, endpoint, fields, renderI
               <div className="min-w-0">{renderItem(item)}</div>
               <div className="flex shrink-0 gap-2">
                 <button className="btn-secondary px-3 py-1.5" onClick={() => startEdit(item)}>Editar</button>
-                <button className="btn-danger px-3 py-1.5" onClick={() => handleDelete(item)}>Eliminar</button>
+                <button className="btn-danger px-3 py-1.5" onClick={() => handleDelete(item)} disabled={!online}>Eliminar</button>
               </div>
             </li>
           ))}
